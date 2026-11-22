@@ -16,7 +16,7 @@ Cada actividad tiene una **categoría** principal (Cultivo, Experimentación, Na
 
 Cada actividad puede servir para varias etapas (Infantil y los tres ciclos de Primaria). En cada etapa tiene sus **saberes básicos**, copiados literalmente del currículo de Aragón (Orden ECD/853/2022 de Infantil y anexos de la Orden ECD/1112/2022 de Primaria), y una **adaptación**. En la tabla se puede filtrar por etapa y por época (estación). Para no saturar la tabla, la columna de saberes muestra solo las áreas; si se busca un texto, aparecen debajo los saberes que coinciden. Los saberes completos están en la ficha.
 
-HTML + CSS + JavaScript puro (módulos ES), sin frameworks ni paso de compilación. La web no se indexa (`robots.txt` y `noindex`).
+HTML + CSS + JavaScript puro (módulos ES), sin frameworks ni paso de compilación. Solo se indexa la página de inicio; las demás llevan `noindex`.
 
 ## Arrancar en local
 

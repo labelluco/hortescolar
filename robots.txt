@@ -1,2 +1,5 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+# Solo se indexa el inicio: las demás páginas llevan <meta name="robots" content="noindex, nofollow">.
+Sitemap: https://era.labelluco.net/sitemap.xml

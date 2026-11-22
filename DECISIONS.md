@@ -2,6 +2,7 @@
 
 Una línea por decisión, la más reciente arriba: fecha — decisión — por qué.
 
+- 2026-11-22 — Se indexa solo el inicio (sin `noindex`, con canónica, descripción y `sitemap.xml`; `robots.txt` deja rastrear para que Google vea el `noindex` de las demás páginas) — que ERA se pueda encontrar sin abrir todavía las fichas, que se cargan con JavaScript desde Firestore y comparten URL con parámetro. Más adelante, quizá páginas estáticas de las actividades publicadas
 - 2026-11-22 — Dominio propio era.labelluco.net (fichero `CNAME`; registro CNAME `era` → `labelluco.github.io` en Hostinger); GitHub redirige la dirección antigua. Firebase no necesita cambios: el acceso es con correo y contraseña (los dominios autorizados solo afectan a OAuth) y la clave de API no está restringida por dominio. Sigue sin indexar — la web cuelga de la marca de L'Abelluco y se enlaza desde su caso en labelluco.net; la indexación se decidirá aparte
 - 2026-11-21 — Las actividades describen fases o momentos (con una orientación de sesiones), no sesiones; el reparto por días va en las notas del itinerario — las actividades son abiertas y sirven para edades, horarios y grupos distintos; cada docente decide cuántas sesiones y qué hace o deja fuera. Se aplica a las nuevas; las revisadas, cuando se revisen de nuevo.
 
