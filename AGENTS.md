@@ -39,4 +39,4 @@ delega por iniciativa propia las subtareas aislables, anótalo en delegacions.md
 a Codex (solo lectura) antes de publicar o en cambios delicados (permisos, reglas de Firestore).
 
 ## Publicar
-Cada push a `main` publica la web en GitHub Pages (https://labelluco.github.io/hortescolar/): no hagas push sin el OK de Mario.
+Cada push a `main` publica la web en GitHub Pages (https://era.labelluco.net/): no hagas push sin el OK de Mario.

@@ -2,6 +2,7 @@
 
 Una línea por decisión, la más reciente arriba: fecha — decisión — por qué.
 
+- 2026-11-22 — Dominio propio era.labelluco.net (fichero `CNAME`; registro CNAME `era` → `labelluco.github.io` en Hostinger); GitHub redirige la dirección antigua. Firebase no necesita cambios: el acceso es con correo y contraseña (los dominios autorizados solo afectan a OAuth) y la clave de API no está restringida por dominio. Sigue sin indexar — la web cuelga de la marca de L'Abelluco y se enlaza desde su caso en labelluco.net; la indexación se decidirá aparte
 - 2026-11-21 — Las actividades describen fases o momentos (con una orientación de sesiones), no sesiones; el reparto por días va en las notas del itinerario — las actividades son abiertas y sirven para edades, horarios y grupos distintos; cada docente decide cuántas sesiones y qué hace o deja fuera. Se aplica a las nuevas; las revisadas, cuando se revisen de nuevo.
 
 - 2026-11-21 — Itinerarios: se comparten con todos o solo con algunas personas (lista de correos `compartidoCon`), y la nota de cada sesión admite párrafos — quien programa para otro docente le explica qué se hace cada día y lo comparte solo con él. Las personas se eligen de entre quien ha tocado alguna actividad o escribiendo su correo, porque no hay lista del profesorado en Firestore (las cuentas se crean en la consola).
