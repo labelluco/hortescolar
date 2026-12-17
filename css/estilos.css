@@ -914,6 +914,8 @@ body > main { flex: 1 0 auto; width: 100%; }
   background: var(--color-categoria, var(--color-borde));
   color: #fff;
 }
+.casilla-comentario { margin-left: auto; font-size: 0.75rem; }
+.casilla-comentario + .casilla-aviso { margin-left: 0; }
 .casilla-aviso { color: #b07400; margin-left: auto; }
 
 /* Al pasar por encima, se resaltan las sesiones de la misma actividad */
@@ -964,6 +966,17 @@ body > main { flex: 1 0 auto; width: 100%; }
 }
 .tabla-sesiones th:nth-child(3) { width: 45%; }
 .tabla-sesiones .nota-sesion { white-space: pre-line; }
+/* Cómo ha ido: debajo de la nota, con una raya a la izquierda */
+.comentario-sesion, .tabla-sesiones textarea.campo-comentario {
+  margin-top: 6px;
+  border-left: 3px solid var(--color-principal);
+}
+.comentario-sesion { padding-left: 8px; }
+/* Ficha de la actividad: comentarios de los itinerarios */
+.lista-comentarios { list-style: none; margin: 0; padding: 0; }
+.lista-comentarios li { padding: 8px 0 8px 10px; border-left: 3px solid var(--color-principal); margin-bottom: 8px; }
+.lista-comentarios small { display: block; color: var(--color-texto-secundario); margin-bottom: 2px; }
+.lista-comentarios p { margin: 0; white-space: pre-line; }
 .tabla-sesiones textarea {
   resize: vertical;
   min-height: 3.2em;

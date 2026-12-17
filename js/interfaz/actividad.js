@@ -6,13 +6,16 @@
  * al hacer clic) y recursos para descargar.
  *
  * Con sesión, además: quién la creó, modificó y revisó, el botón «Editar»
- * (si se tiene permiso, ver modelo/permisos.js) y, si está pendiente de
+ * (si se tiene permiso, ver modelo/permisos.js), los comentarios de cómo ha
+ * ido en los itinerarios que se pueden ver y, si está pendiente de
  * revisión, un aviso y, para los revisores, el botón «Aprobar y publicar».
  * Sin sesión, las pendientes no se pueden ver.
  */
 
 import { BaseDatos } from '../datos/BaseDatos.js';
 import { Actividad, PUBLICADA } from '../modelo/Actividad.js';
+import { Itinerario } from '../modelo/Itinerario.js';
+import { fechaLarga } from '../modelo/fechas.js';
 import { puedeAprobar, puedeEditar } from '../modelo/permisos.js';
 import { Barra } from './Barra.js';
 import { estacionesHtml } from './estacionesHtml.js';
@@ -73,6 +76,7 @@ function pintar(actividad) {
     ${seccion('Notas y precauciones', actividad.notas.length && listaHtml(actividad.notas))}
     ${seccion('Imágenes', imagenes && `<div class="galeria">${imagenes}</div>`)}
     ${seccion('Recursos', htmlRecursos(actividad))}
+    <div id="comentarios"></div>
     ${usuario ? htmlAutoria(actividad) : ''}
     ${htmlCita(actividad)}
   `;
@@ -80,6 +84,44 @@ function pintar(actividad) {
   document.getElementById('botonAprobar')?.addEventListener('click', () => aprobar(actividad));
   pintarImagenes(actividad);
   ficha.querySelector('.lista-recursos')?.addEventListener('click', (evento) => abrir(evento, actividad));
+  pintarComentarios(actividad);
+}
+
+/**
+ * Comentarios de cómo ha ido la actividad en los itinerarios que puede ver
+ * quien mira (los suyos y los compartidos con todos o con él), del más
+ * reciente al más antiguo. Solo con sesión: los itinerarios no son públicos.
+ * Se leen una vez (la ficha se repinta al aprobar); si fallan, no salen.
+ */
+let comentariosLeidos = null;
+
+async function pintarComentarios(actividad) {
+  if (!usuario) return;
+  comentariosLeidos ??= Itinerario.cargarVisibles(baseDatos, usuario).catch((error) => {
+    console.error(error);
+    return [];
+  });
+  const comentarios = [];
+  for (const itinerario of await comentariosLeidos) {
+    const numeros = itinerario.numeracion(); // con todas las sesiones, para que salga «2/3»
+    for (const sesion of itinerario.sesiones) {
+      if (sesion.actividadId === actividad.id && sesion.comentario) {
+        comentarios.push({ itinerario, sesion, numero: numeros.get(sesion.id) });
+      }
+    }
+  }
+  comentarios.sort((a, b) => b.sesion.fecha.localeCompare(a.sesion.fecha));
+  const lugar = document.getElementById('comentarios');
+  if (!lugar || comentarios.length === 0) return;
+  lugar.innerHTML = seccion('Cómo ha ido en los itinerarios', `
+    <ul class="lista-comentarios">${comentarios.map(({ itinerario, sesion, numero }) => `
+      <li>
+        <small>${fechaLarga(sesion.fecha)}${numero.total > 1 ? ` (sesión ${numero.numero}/${numero.total})` : ''} ·
+          <a href="itinerario.html?id=${encodeURIComponent(itinerario.id)}">${escaparHtml(itinerario.nombre)}</a> ·
+          ${escaparHtml(itinerario.etapa)}, curso ${escaparHtml(itinerario.curso)} · ${escaparHtml(itinerario.propietario)}</small>
+        <p>${escaparHtml(sesion.comentario)}</p>
+      </li>`).join('')}</ul>
+    <p class="consejo">Solo lo ve el profesorado con sesión, y solo de los itinerarios que puede ver.</p>`);
 }
 
 /**

@@ -14,8 +14,12 @@
  *   compartidoCon  [correos]: si no es de todos, las personas que lo ven.
  *               Con compartido false y la lista vacía, solo lo ve quien lo
  *               creó. En todos los casos, solo lo edita quien lo creó.
- *   sesiones    [{ id, fecha: 'AAAA-MM-DD', actividadId (o '' si aún no tiene), nota }]
+ *   sesiones    [{ id, fecha: 'AAAA-MM-DD', actividadId (o '' si aún no tiene), nota, comentario }]
  *               La nota puede ser larga, con párrafos: qué se hace ese día.
+ *               El comentario, después: cómo ha ido (si ha funcionado, qué
+ *               problemas ha habido, qué tener en cuenta otra vez). Lo ve
+ *               quien ve el itinerario, sale en la ficha de la actividad y
+ *               no se copia con el itinerario.
  *               Una actividad puede ocupar varias sesiones, seguidas o no
  *               (el biodigestor: montaje, observaciones, filtrar y abonar).
  *   creada      { por: correo, el: fecha ISO }: quién lo creó (su propietario)
@@ -38,6 +42,7 @@ export class Itinerario {
       fecha: s.fecha,
       actividadId: s.actividadId ?? '',
       nota: s.nota ?? '',
+      comentario: s.comentario ?? '',
     }));
     this.ordenarSesiones();
     this.creada = datos.creada ?? null;
@@ -110,7 +115,7 @@ export class Itinerario {
     const ocupadas = new Set(this.sesiones.map((s) => s.fecha));
     for (const fecha of fechas) {
       if (!ocupadas.has(fecha)) {
-        this.sesiones.push({ id: Itinerario.nuevoIdSesion(), fecha, actividadId: '', nota: '' });
+        this.sesiones.push({ id: Itinerario.nuevoIdSesion(), fecha, actividadId: '', nota: '', comentario: '' });
         ocupadas.add(fecha);
       }
     }
@@ -155,7 +160,8 @@ export class Itinerario {
   /**
    * Una copia para otra persona o para otro curso. Si el curso cambia, las
    * fechas se mueven semanas enteras (52 por año) para que caigan en el
-   * mismo día de la semana: hay que revisar luego los festivos.
+   * mismo día de la semana: hay que revisar luego los festivos. Los
+   * comentarios de cómo ha ido no se copian: la copia empieza de cero.
    */
   copiar(nombre, curso) {
     const semanas = 52 * (inicioCurso(curso) - inicioCurso(this.curso));
@@ -166,7 +172,7 @@ export class Itinerario {
       descripcion: this.descripcion,
       compartido: false,
       compartidoCon: [],
-      sesiones: this.sesiones.map((s) => ({ ...s, id: null, fecha: sumarDias(s.fecha, semanas * 7) })),
+      sesiones: this.sesiones.map((s) => ({ ...s, id: null, fecha: sumarDias(s.fecha, semanas * 7), comentario: '' })),
     });
   }
 

@@ -9,8 +9,10 @@
  *               si la actividad ocupa varias sesiones, cuál es (2/3).
  *   Equilibrio  cuántas sesiones hay de cada categoría y de cada área, y
  *               avisos: actividades fuera de su época o de otra etapa.
- *   Sesiones    la lista de fechas con su actividad y una nota (puede ser
- *               larga, con párrafos: qué se hace ese día).
+ *   Sesiones    la lista de fechas con su actividad, una nota (puede ser
+ *               larga, con párrafos: qué se hace ese día) y, después, un
+ *               comentario de cómo ha ido (sale también en la ficha de la
+ *               actividad, para quien vea el itinerario).
  *
  * Quien lo creó, además, puede añadir fechas (una o periódicas), elegir la
  * actividad de cada día (solo las de la etapa del itinerario), quitar
@@ -127,13 +129,15 @@ function htmlCasilla(sesion, numero) {
   const actividad = actividadDe(sesion.actividadId);
   const avisos = avisosDe(sesion);
   const titulo = actividad?.titulo ?? (sesion.actividadId ? 'Actividad que ya no existe' : 'Sin actividad');
-  const ayuda = [fechaLarga(sesion.fecha), titulo, sesion.nota, ...avisos].filter(Boolean).join('\n');
+  const comentario = sesion.comentario ? `Cómo ha ido: ${sesion.comentario}` : '';
+  const ayuda = [fechaLarga(sesion.fecha), titulo, sesion.nota, comentario, ...avisos].filter(Boolean).join('\n');
   return `
     <button type="button" class="casilla-sesion${sesion.actividadId ? '' : ' vacia'}"
       data-sesion="${escaparHtml(sesion.id)}" data-actividad="${escaparHtml(sesion.actividadId)}"
       ${estiloCategoria(actividad)} title="${escaparHtml(ayuda)}">
       <span class="casilla-fecha">${fechaCorta(sesion.fecha)}
         ${numero && numero.total > 1 ? `<span class="casilla-numero">${numero.numero}/${numero.total}</span>` : ''}
+        ${sesion.comentario ? '<span class="casilla-comentario" aria-label="Con comentario de cómo ha ido">💬</span>' : ''}
         ${avisos.length ? '<span class="casilla-aviso" aria-label="Con avisos">⚠</span>' : ''}
       </span>
       <span class="casilla-titulo">${escaparHtml(titulo)}</span>
@@ -248,23 +252,42 @@ function pintarSesiones() {
       return `<tr data-sesion="${escaparHtml(sesion.id)}" ${estiloCategoria(actividad)} class="fila-sesion">
         <td>${fechaCorta(sesion.fecha)} <small>${mesCorto(sesion.fecha)}</small></td>
         <td>${enlace || '<span class="sin-dato">Sin actividad</span>'} ${sesionN}</td>
-        <td class="nota-sesion">${escaparHtml(sesion.nota)}</td><td></td></tr>`;
+        <td class="nota-sesion">${escaparHtml(sesion.nota)}${htmlComentario(sesion)}</td><td></td></tr>`;
     }
     return `<tr data-sesion="${escaparHtml(sesion.id)}" ${estiloCategoria(actividad)} class="fila-sesion">
       <td>${fechaCorta(sesion.fecha)} <small>${mesCorto(sesion.fecha)}</small></td>
       <td><div class="sesion-actividad">${htmlSelector(sesion)} ${sesionN} ${enlace}</div></td>
-      <td><textarea data-campo="nota" rows="2" placeholder="Qué se hace ese día…" aria-label="Nota del ${fechaCorta(sesion.fecha)}">${escaparHtml(sesion.nota)}</textarea></td>
+      <td><textarea data-campo="nota" rows="2" placeholder="Qué se hace ese día…" aria-label="Nota del ${fechaCorta(sesion.fecha)}">${escaparHtml(sesion.nota)}</textarea>
+        ${sesion.actividadId ? `<textarea data-campo="comentario" class="campo-comentario" rows="2"
+          placeholder="Después: cómo ha ido, problemas, qué tener en cuenta otra vez…"
+          aria-label="Cómo ha ido el ${fechaCorta(sesion.fecha)}">${escaparHtml(sesion.comentario)}</textarea>` : ''}</td>
       <td><button type="button" class="boton-icono" data-quitar title="Quitar esta fecha" aria-label="Quitar el ${fechaCorta(sesion.fecha)}">×</button></td>
     </tr>`;
   }).join('') || '<tr><td colspan="4" class="vacio">Sin sesiones.</td></tr>';
 }
 
-// Cambiar la actividad o la nota de una sesión
+/** El comentario de cómo ha ido, para leerlo (sin editar). */
+function htmlComentario(sesion) {
+  return sesion.comentario
+    ? `<div class="comentario-sesion"><strong>Cómo ha ido:</strong> ${escaparHtml(sesion.comentario)}</div>`
+    : '';
+}
+
+// Cambiar la actividad, la nota o el comentario de una sesión
 $('sesiones').addEventListener('change', async (evento) => {
   const campo = evento.target.dataset.campo;
   const fila = evento.target.closest('tr');
   if (!campo || !fila) return;
-  itinerario.sesion(fila.dataset.sesion)[campo] = evento.target.value.trim();
+  const sesion = itinerario.sesion(fila.dataset.sesion);
+  if (campo === 'actividadId' && sesion.comentario) {
+    // El comentario habla de la actividad de antes: se borra con ella
+    if (!confirm('Esta sesión tiene un comentario de cómo ha ido. Si cambias la actividad, se borra. ¿Seguir?')) {
+      evento.target.value = sesion.actividadId;
+      return;
+    }
+    sesion.comentario = '';
+  }
+  sesion[campo] = evento.target.value.trim();
   if (campo === 'actividadId') {
     // Repinta la fila (color, 2/3, enlace) y devuelve el foco al desplegable
     pintarSesiones();
@@ -278,7 +301,10 @@ $('sesiones').addEventListener('change', async (evento) => {
 // Quitar una fecha
 $('sesiones').addEventListener('click', async (evento) => {
   if (!evento.target.matches('[data-quitar]')) return;
-  itinerario.quitarSesion(evento.target.closest('tr').dataset.sesion);
+  const idSesion = evento.target.closest('tr').dataset.sesion;
+  if (itinerario.sesion(idSesion).comentario
+    && !confirm('Esta sesión tiene un comentario de cómo ha ido. ¿Quitarla igualmente? Se pierde el comentario.')) return;
+  itinerario.quitarSesion(idSesion);
   pintarTodo();
   await guardar();
 });
@@ -351,7 +377,7 @@ function abrirDialogo(modo) {
   $('campoDescripcion').hidden = copia;
   $('campoCompartido').hidden = copia;
   $('consejoDialogo').textContent = copia
-    ? 'La copia será tuya y privada. Si cambias el curso, las fechas pasan al mismo día de la semana del curso nuevo: revisa luego los festivos.'
+    ? 'La copia será tuya y privada, con las notas pero sin los comentarios de cómo ha ido. Si cambias el curso, las fechas pasan al mismo día de la semana del curso nuevo: revisa luego los festivos.'
     : '';
   $('errorDialogo').textContent = '';
   $('dialogo').showModal();

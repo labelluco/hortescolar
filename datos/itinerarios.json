@@ -12,7 +12,8 @@
         "id": "s01",
         "fecha": "2026-09-15",
         "actividadId": "estacion-meteorologica",
-        "nota": "Preguntarnos y conocer los aparatos"
+        "nota": "Preguntarnos y conocer los aparatos",
+        "comentario": "EJEMPLO. Ha funcionado bien: les ha gustado adivinar para qué servía cada aparato. Falta tiempo para colocar la caseta; otro año, dejarla montada antes."
       },
       {
         "id": "s02",
@@ -138,6 +139,7 @@
         "id": "b01",
         "fecha": "2026-11-24",
         "actividadId": "biodigestor",
+        "comentario": "EJEMPLO. El montaje cabe en una sesión si la fruta viene ya troceada de casa.\n\nUn globo se soltó a los dos días: atarlo con cinta americana además de la goma.",
         "nota": "Montaje del biodigestor.\n\nAntes de bajar al huerto, en clase: qué pasa con los restos de comida si no les llega el aire (10 minutos). Llevad la garrafa, el globo y los restos de fruta que hayan traído de casa.\n\nEn el huerto, grupos de cuatro: uno corta, otro llena, otro cierra y otro apunta en la libreta la fecha y lo que se ha puesto."
       },
       {
