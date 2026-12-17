@@ -331,7 +331,11 @@ $('formularioPeriodicas').addEventListener('submit', async (evento) => {
     mostrarEstado('La fecha «hasta» es anterior a «desde».', true);
     return;
   }
-  itinerario.anadirFechas(fechasPeriodicas(formulario.desde.value, formulario.hasta.value, dias));
+  const fechas = fechasPeriodicas(formulario.desde.value, formulario.hasta.value, dias);
+  // Un día puede tener dos sesiones, pero al repetir unas fechas por error se duplicarían todas
+  const repetidas = fechas.filter((fecha) => itinerario.sesiones.some((s) => s.fecha === fecha)).length;
+  if (repetidas && !confirm(`${repetidas === 1 ? 'Una de esas fechas ya tiene' : `${repetidas} de esas fechas ya tienen`} sesión: se añadirá otra el mismo día. ¿Seguir?`)) return;
+  itinerario.anadirFechas(fechas);
   pintarTodo();
   await guardar();
 });

@@ -110,14 +110,14 @@ export class Itinerario {
     this.sesiones.sort((a, b) => a.fecha.localeCompare(b.fecha));
   }
 
-  /** Añade sesiones vacías en esas fechas (las que ya estaban no se repiten). */
+  /**
+   * Añade sesiones vacías en esas fechas. Un día puede tener varias sesiones
+   * (dos grupos, mañana y tarde…): si la fecha ya estaba, se añade otra.
+   * Las del mismo día quedan en el orden en que se añadieron.
+   */
   anadirFechas(fechas) {
-    const ocupadas = new Set(this.sesiones.map((s) => s.fecha));
     for (const fecha of fechas) {
-      if (!ocupadas.has(fecha)) {
-        this.sesiones.push({ id: Itinerario.nuevoIdSesion(), fecha, actividadId: '', nota: '', comentario: '' });
-        ocupadas.add(fecha);
-      }
+      this.sesiones.push({ id: Itinerario.nuevoIdSesion(), fecha, actividadId: '', nota: '', comentario: '' });
     }
     this.ordenarSesiones();
   }
